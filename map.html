@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>历史地图 · 中国历史三卷</title>
+<meta name="description" content="按时期切换的中国历史地图：点省份看归属、名称沿革与大事。">
+<link rel="stylesheet" href="style.css">
+<style>
+  :root { --map-accent: #c9a35c; }
+
+  .map-page main { padding: 26px 0 60px; }
+
+  .map-head { padding: 22px 0 10px; }
+  .map-head .kicker { color: var(--map-accent); letter-spacing: .36em; font-size: 11.5px; }
+  .map-head h1 { font-size: clamp(28px, 4.6vw, 44px); margin: .18em 0 .2em; color: var(--paper); font-weight: 600; }
+  .map-head p { color: var(--muted); font-size: 14px; max-width: 760px; margin: 0; }
+
+  .timeline {
+    display: flex; gap: 8px; overflow-x: auto;
+    padding: 16px 0 14px;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    margin: 18px 0 24px;
+    scrollbar-width: thin;
+  }
+  .tl-item {
+    flex: 0 0 auto;
+    font-family: inherit;
+    font-size: 13px;
+    letter-spacing: .06em;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 999px;
+    padding: 7px 14px;
+    cursor: pointer;
+    transition: .2s;
+    white-space: nowrap;
+  }
+  .tl-item:hover { color: var(--paper); border-color: var(--map-accent); }
+  .tl-item.on {
+    color: var(--ink, #12100d);
+    background: var(--map-accent);
+    border-color: var(--map-accent);
+    font-weight: 600;
+  }
+
+  .map-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 22px;
+    align-items: start;
+  }
+
+  .map-card {
+    border: 1px solid var(--line);
+    background: radial-gradient(ellipse at 50% 40%, rgba(255,255,255,.03), transparent 70%), #17130e;
+    padding: 10px;
+    border-radius: 2px;
+  }
+  #map-svg { display: block; width: 100%; height: auto; }
+
+  .prov path {
+    fill: var(--pf, rgba(201,163,92,.12));
+    stroke: var(--ps, rgba(201,163,92,.35));
+    stroke-width: .8;
+    stroke-linejoin: round;
+    transition: fill .25s;
+    cursor: pointer;
+  }
+  .prov:hover path { fill: var(--prov-hover, rgba(201,163,92,.3)); }
+  .prov.sel path { fill: var(--prov-sel, rgba(201,163,92,.45)); }
+
+  #capital-mark {
+    fill: #fff8ec;
+    stroke: var(--map-accent);
+    stroke-width: 1.6;
+    filter: drop-shadow(0 0 6px var(--map-accent));
+    pointer-events: none;
+  }
+
+  .map-caption {
+    font-size: 11.5px;
+    color: var(--muted);
+    letter-spacing: .06em;
+    padding: 10px 4px 2px;
+    line-height: 1.7;
+  }
+
+  .side {
+    position: sticky;
+    top: 84px;
+    border: 1px solid var(--line);
+    background: linear-gradient(180deg, #1b1711, #14100c);
+    padding: 26px 24px 22px;
+    border-radius: 2px;
+    min-height: 320px;
+  }
+  .side-kicker { font-size: 11.5px; letter-spacing: .24em; color: var(--map-accent); }
+  .side h2 { font-size: 30px; margin: .28em 0 .3em; color: var(--paper); font-weight: 600; }
+  .side-area {
+    font-size: 14.5px;
+    color: var(--paper);
+    border-left: 2px solid var(--map-accent);
+    padding-left: 12px;
+    line-height: 1.8;
+  }
+  .side-note { font-size: 13.5px; color: #cfc2ad; margin: 14px 0 0; }
+  .side-sub {
+    margin-top: 22px;
+    font-size: 11.5px;
+    letter-spacing: .24em;
+    color: var(--muted);
+  }
+  .side-events { list-style: none; padding: 0; margin: 10px 0 0; }
+  .side-events li {
+    font-size: 13.5px;
+    color: #d8ccb8;
+    padding: 7px 0;
+    border-bottom: 1px dashed rgba(255,255,255,.08);
+  }
+  .side-events li:last-child { border-bottom: 0; }
+  .side-events b { color: var(--map-accent); margin-right: 10px; font-weight: 600; }
+  .side-tip {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.75;
+    margin: 16px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255,255,255,.07);
+  }
+  .side-link {
+    display: inline-block;
+    margin-top: 18px;
+    font-size: 13px;
+    letter-spacing: .06em;
+    color: var(--map-accent);
+    border-bottom: 1px solid var(--map-accent);
+    padding-bottom: 2px;
+  }
+
+  @media (max-width: 900px) {
+    .map-layout { grid-template-columns: 1fr; }
+    .side { position: static; }
+    .timeline { margin-bottom: 16px; }
+  }
+
+  .prov-label {
+    fill: rgba(246, 238, 221, .84);
+    font-size: 14px;
+    font-weight: 500;
+    font-family: inherit;
+    pointer-events: auto;
+    cursor: pointer;
+    paint-order: stroke;
+    stroke: rgba(9, 7, 4, .88);
+    stroke-width: 1.4px;
+    stroke-linejoin: round;
+    transition: fill .2s;
+  }
+  .prov-label:hover, .prov-label.sel { fill: #fffaf0; }
+  @media (max-width: 900px) {
+    .prov-label { font-size: 17px; }
+  }
+
+  .side-capital { font-size: 13px; color: var(--paper); margin: 0 0 14px; }
+  .side-range { list-style: none; padding: 0; margin: 10px 0 0; }
+  .side-range li {
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+    font-size: 12.5px;
+    color: #c8bba4;
+    padding: 5px 0;
+    line-height: 1.7;
+  }
+  .side-range .dot {
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    margin-top: 6px;
+  }
+  .dot.core { background: var(--map-accent); }
+  .dot.infl { background: rgba(201,163,92,.38); }
+  .dot.out { background: rgba(160,150,135,.22); }
+  .side-hint { font-size: 12px; color: var(--muted); margin: 14px 0 0; line-height: 1.7; }
+  .side-back {
+    background: none;
+    border: 0;
+    color: var(--map-accent);
+    font-family: inherit;
+    font-size: 12.5px;
+    letter-spacing: .04em;
+    cursor: pointer;
+    padding: 0 0 10px;
+  }
+  .side-back:hover { color: #fff3dd; }
+  .side-status {
+    display: inline-block;
+    font-size: 11.5px;
+    letter-spacing: .08em;
+    padding: 2px 9px;
+    border-radius: 999px;
+    margin: 10px 0 0;
+  }
+  .side-status.s1 { color: var(--map-accent); border: 1px solid var(--map-accent); }
+  .side-status.s2 { color: #c8bba4; border: 1px dashed rgba(201,163,92,.5); }
+  .side-status.s3 { color: #8f8578; border: 1px dashed rgba(160,150,135,.3); }
+</style>
+</head>
+<body class="map-page">
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html">中国历史 · <b>三卷</b></a>
+    <nav class="nav">
+      <a href="index.html">首页</a>
+      <a href="xianqin.html">先秦</a>
+      <a href="diguo.html">帝制</a>
+      <a href="xiandai.html">近现代</a>
+      <a href="map.html" class="on">地图</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="map-head">
+    <div class="kicker">时期 · 政区 · 大事</div>
+    <h1>中国历史地图</h1>
+    <p>选一个时期，看疆域与政区的名称怎么变；点任意省份，右侧给出它在这一时期的归属与大事。底图为现代省级区划，仅作定位，不表示历史疆域界线；填色按该时期管辖程度分三级（中央辖区／羁縻间接／范围外），只是示意。</p>
+  </section>
+
+  <div class="timeline" id="timeline"></div>
+
+  <div class="map-layout">
+
+    <div>
+      <div class="map-card">
+        <svg id="map-svg" viewBox="0 0 1000 760" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="中国省级区划地图">
+          <circle id="capital-mark" cx="0" cy="0" r="4.5"></circle>
+        </svg>
+      </div>
+      <p class="map-caption">底图为现代省级行政区划（简化后用于交互，仅作定位）。圆点为该时期的都城示意位置；政区名称与归属见右侧。</p>
+    </div>
+
+    <aside class="side" id="side"></aside>
+
+  </div>
+
+</main>
+
+<footer class="pagefoot wrap">
+  <a class="prev" href="index.html">← 回首页</a>
+  <a class="home" href="index.html">首页</a>
+  <a class="next" href="xianqin.html">从先秦读起 →</a>
+</footer>
+
+<script src="china-geo.js"></script>
+<script src="map.js"></script>
+</body>
+</html>
