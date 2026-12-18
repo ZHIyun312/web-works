@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MONITOR 03 · 遗忘的公路</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:#0c1216;min-height:100vh;display:flex;align-items:center;justify-content:center;
+    padding:24px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+  }
+  .frame{
+    width:min(1180px,100%);min-width:0;background:#0f1920;border:1px solid #24343d;border-radius:14px;
+    overflow:hidden;box-shadow:0 40px 90px rgba(0,0,0,.65),0 0 0 1px rgba(126,200,212,.05);
+  }
+  .bar{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:15px 24px;border-bottom:1px solid #1d2c34;
+    font-size:11px;letter-spacing:.18em;color:#6b8e96;text-transform:uppercase;
+  }
+  .bar b{color:#a8dce4;font-weight:600;letter-spacing:.18em}
+  .bar .r{display:flex;align-items:center;gap:9px}
+  .dot{width:6px;height:6px;border-radius:50%;background:#7ec8d4;box-shadow:0 0 10px #7ec8d4;
+       animation:blink 3.1s ease-in-out infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+  .svg-wrap{position:relative;width:100%;padding-bottom:55.6%;overflow:hidden}
+  .svg-wrap > svg{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+  .foot{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    padding:13px 24px;border-top:1px solid #1d2c34;font-size:11.5px;color:#6b8e96;letter-spacing:.06em;
+  }
+  .foot .lg{display:flex;gap:18px;align-items:center}
+  .foot .lg i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px}
+  .c{background:#7ec8d4;box-shadow:0 0 8px #7ec8d4}
+  .g{background:#5f8a5c}
+  .rr{background:#8a6a4a}
+  .foot .stat{color:#7fa0a8;letter-spacing:.05em}
+  .foot .stat b{color:#c8e6ea;font-weight:600;font-variant-numeric:tabular-nums}
+  .foot .tag{color:#7a7a5f}
+  .foot .ratio{display:inline-flex;width:76px;height:4px;border-radius:2px;overflow:hidden;
+               background:#16232a;margin-left:10px;vertical-align:middle}
+  .foot .ratio i{display:block;height:100%}
+  .foot .ratio i:first-child{background:#5f8a5c}
+  .foot .ratio i:last-child{background:#7ec8d4;min-width:3px}
+
+  /* ---------- 动画 ---------- */
+  @keyframes drift{to{transform:translateX(70px)}}
+  .cloud{animation:drift 34s ease-in-out infinite alternate}
+  /* 草摆动 */
+  @keyframes sway{
+    0%,100%{transform:rotate(-2deg)}
+    50%{transform:rotate(3deg)}
+  }
+  .grass{transform-origin:bottom center;animation:sway 5.2s ease-in-out infinite}
+  .grass.g2{animation-delay:-1.7s;animation-duration:6.1s}
+  .grass.g3{animation-delay:-3.3s;animation-duration:4.6s}
+  /* 高空飞行器 */
+  @keyframes skyline{
+    0%{transform:translateX(-180px);opacity:0}
+    20%{opacity:.85}
+    80%{opacity:.85}
+    100%{transform:translateX(1180px);opacity:0}
+  }
+  .sky1{animation:skyline 26s linear infinite}
+  .sky2{animation:skyline 34s linear infinite;animation-delay:-14s}
+  /* 鸟 */
+  @keyframes flyby{
+    0%{transform:translate(-120px,0);opacity:0}
+    15%{opacity:.8}
+    85%{opacity:.8}
+    100%{transform:translate(1120px,-40px);opacity:0}
+  }
+  .bird{animation:flyby 22s linear infinite}
+  .bird.b{animation-delay:-7s;animation-duration:26s}
+  @keyframes flap{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.4)}}
+  .wing{transform-origin:center;animation:flap .55s ease-in-out infinite}
+  /* 晨光呼吸 */
+  @keyframes dawn{0%,100%{opacity:.55}50%{opacity:.78}}
+  .dawn{animation:dawn 9s ease-in-out infinite}
+
+  @media (max-width:640px){
+    body{padding:6px;overflow-x:hidden}
+    .frame{width:100% !important;max-width:100% !important;min-width:0 !important}
+    .bar{flex-direction:column;align-items:flex-start;gap:5px;
+         font-size:9px;padding:10px 12px;letter-spacing:.1em}
+    .foot{flex-direction:column;align-items:flex-start;gap:7px;
+          font-size:9.5px;padding:10px 12px}
+    .foot .lg{flex-wrap:wrap;gap:10px}
+    .foot .ratio{width:44px;margin-left:6px}
+    .svg-wrap{position:relative;width:100%;padding-bottom:0 !important;
+              overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+    .svg-wrap > svg{position:static !important;width:600px !important;
+                    height:auto !important;display:block}
+  }
+
+  /* 被 iframe 嵌入时：只留画面，顶栏和底栏由外层提供 */
+  body.embedded{padding:0;background:transparent;min-height:0;display:block}
+  body.embedded .frame{width:100%;max-width:100%;box-shadow:none;border:0;border-radius:0;background:transparent}
+  body.embedded .bar,
+  body.embedded .foot{display:none}
+</style>
+</head>
+<body>
+<div class="frame">
+
+  <div class="bar">
+    <span><b>MONITOR 03</b> / FORGOTTEN HIGHWAY</span>
+    <span class="r"><span class="dot"></span>LIVE · 2076.09.03 06:40</span>
+  </div>
+
+  <div class="svg-wrap">
+  <svg viewBox="0 0 1000 556" style="width:100%;height:100%;display:block"
+       role="img" aria-label="2076 年同一处路段已改为生态步道：门架残骸、收费亭基座、高空货运管道">
+    <defs>
+      <linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#132234"/>
+        <stop offset=".38" stop-color="#33556a"/>
+        <stop offset=".68" stop-color="#7fa3ab"/>
+        <stop offset=".9" stop-color="#cfbfa6"/>
+        <stop offset="1" stop-color="#e8d0ae"/>
+      </linearGradient>
+      <linearGradient id="ground3" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#2a2a22"/>
+        <stop offset=".5" stop-color="#20201a"/>
+        <stop offset="1" stop-color="#15150f"/>
+      </linearGradient>
+      <linearGradient id="path3" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#4d4938"/>
+        <stop offset=".5" stop-color="#413d2e"/>
+        <stop offset="1" stop-color="#332f24"/>
+      </linearGradient>
+      <radialGradient id="sun3">
+        <stop offset="0" stop-color="#ffe6b8" stop-opacity=".85"/>
+        <stop offset="1" stop-color="#ffd08a" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="glowc3">
+        <stop offset="0" stop-color="#7ec8d4" stop-opacity=".45"/>
+        <stop offset="1" stop-color="#7ec8d4" stop-opacity="0"/>
+      </radialGradient>
+      <filter id="soft3"><feGaussianBlur stdDeviation="6"/></filter>
+      <filter id="haze3"><feGaussianBlur stdDeviation="26"/></filter>
+    </defs>
+
+    <!-- 天空 -->
+    <rect width="1000" height="304" fill="url(#sky3)"/>
+    <!-- 晨光 -->
+    <ellipse class="dawn" cx="180" cy="290" rx="300" ry="110" fill="url(#sun3)" filter="url(#haze3)"/>
+    <ellipse cx="180" cy="296" rx="420" ry="34" fill="#ffd9a0" opacity=".18" filter="url(#haze3)"/>
+
+    <!-- 云 -->
+    <g class="cloud">
+      <ellipse cx="340" cy="76" rx="160" ry="14" fill="#dfeef0" opacity=".28" filter="url(#soft3)"/>
+      <ellipse cx="470" cy="98" rx="118" ry="10" fill="#dfeef0" opacity=".2" filter="url(#soft3)"/>
+      <ellipse cx="150" cy="120" rx="96" ry="9" fill="#dfeef0" opacity=".16" filter="url(#soft3)"/>
+      <ellipse cx="760" cy="62" rx="140" ry="12" fill="#e8f2f2" opacity=".2" filter="url(#soft3)"/>
+    </g>
+
+    <!-- 高空货运管道（远景） -->
+    <g opacity=".3">
+      <line x1="0" y1="88" x2="1000" y2="64" stroke="#9fc4cc" stroke-width="1.6"/>
+      <line x1="0" y1="96" x2="1000" y2="72" stroke="#9fc4cc" stroke-width=".8"/>
+    </g>
+    <g class="sky1">
+      <rect x="0" y="80" width="26" height="6" rx="3" fill="#bfe0e6" opacity=".8"/>
+      <circle cx="13" cy="83" r="7" fill="url(#glowc3)"/>
+    </g>
+    <g class="sky2">
+      <rect x="0" y="70" width="20" height="5" rx="2.5" fill="#bfe0e6" opacity=".6"/>
+    </g>
+
+    <!-- 鸟 -->
+    <g class="bird" opacity=".8">
+      <g class="wing"><path d="M0,150 q7,-6 14,0" fill="none" stroke="#2a3a3e" stroke-width="1.6" stroke-linecap="round"/></g>
+    </g>
+    <g class="bird b" opacity=".6">
+      <g class="wing"><path d="M0,132 q5,-4.5 10,0" fill="none" stroke="#2a3a3e" stroke-width="1.3" stroke-linecap="round"/></g>
+    </g>
+
+    <!-- 远山（重新长起来） -->
+    <path d="M0,270 L60,270 L104,246 L152,270 L228,270 L272,238 L320,270 L376,270 L424,254 L468,270 L1000,270 L1000,304 L0,304 Z"
+          fill="#1e2a28"/>
+    <path d="M0,284 L88,284 L136,266 L188,284 L298,284 L348,262 L398,284 L1000,284 L1000,304 L0,304 Z"
+          fill="#182220"/>
+
+    <!-- ===== 门架残骸 ===== -->
+    <!-- 左立柱：还在，但倾斜 -->
+    <g transform="rotate(-2.5 192 300)">
+      <rect x="186" y="196" width="13" height="108" fill="#2a3038"/>
+      <rect x="186" y="196" width="4" height="108" fill="#3a444e" opacity=".6"/>
+    </g>
+    <!-- 右立柱：断了，只剩下半截 -->
+    <rect x="801" y="248" width="13" height="56" fill="#2a3038"/>
+    <rect x="801" y="248" width="4" height="56" fill="#3a444e" opacity=".5"/>
+    <path d="M801,248 l13,0 l-4,-9 l-6,2 Z" fill="#3f4750"/>
+    <!-- 横梁：一端塌下来 -->
+    <g transform="rotate(4.5 200 210)">
+      <rect x="186" y="192" width="620" height="26" rx="2" fill="#2b323a" opacity=".92"/>
+      <rect x="186" y="192" width="620" height="26" rx="2" fill="none" stroke="#3e4750" stroke-width="1.2"/>
+      <!-- 剩下的传感器残骸 -->
+      <circle cx="260" cy="205" r="2.6" fill="#5a6b70"/>
+      <circle cx="400" cy="205" r="2.6" fill="#4a5a60"/>
+      <circle cx="540" cy="205" r="2.6" fill="#3d4a50"/>
+      <!-- 断口 -->
+      <path d="M806,192 l10,4 l-6,8 l8,4 l-12,10 l-2,-26 Z" fill="#1a1f24"/>
+    </g>
+    <!-- 塌下来的那截：从右柱断口垂向右下 -->
+    <g transform="rotate(54 803 250)">
+      <rect x="803" y="240" width="126" height="19" rx="2" fill="#262d34" opacity=".9"/>
+      <path d="M803,240 l8,3 l-5,7 l7,4 l-10,5 Z" fill="#1a1f24"/>
+    </g>
+    <!-- 断口碎片 -->
+    <path d="M868,300 l16,7 l-9,9 l-11,-6 Z" fill="#22282f" opacity=".8"/>
+
+    <!-- 站名（斑驳） -->
+    <text x="560" y="206" fill="#4a565a" font-size="11" text-anchor="middle" letter-spacing="3.5"
+          font-family="-apple-system,'Microsoft YaHei',sans-serif" transform="rotate(4.5 560 206)">青 溪 收 费 站</text>
+
+    <!-- ===== 地面 ===== -->
+    <rect y="304" width="1000" height="252" fill="url(#ground3)"/>
+    <ellipse cx="300" cy="330" rx="460" ry="60" fill="#ffd9a0" opacity=".07" filter="url(#haze3)"/>
+
+    <!-- 步道（原路面，中间长草） -->
+    <path d="M0,352 L1000,352 L1000,520 L0,520 Z" fill="url(#path3)"/>
+    <!-- 步道材质：碎石点 -->
+    <g fill="#4a4738" opacity=".5">
+      <circle cx="80" cy="380" r="2"/><circle cx="180" cy="396" r="1.6"/>
+      <circle cx="290" cy="372" r="2.2"/><circle cx="420" cy="404" r="1.8"/>
+      <circle cx="540" cy="386" r="2"/><circle cx="660" cy="412" r="1.6"/>
+      <circle cx="790" cy="378" r="2.1"/><circle cx="900" cy="400" r="1.7"/>
+      <circle cx="140" cy="440" r="1.9"/><circle cx="330" cy="452" r="1.6"/>
+      <circle cx="500" cy="444" r="2"/><circle cx="700" cy="460" r="1.8"/>
+      <circle cx="850" cy="446" r="1.6"/><circle cx="960" cy="470" r="2"/>
+    </g>
+    <!-- 中缝草带（原来的车道线位置） -->
+    <path d="M0,404 L1000,404 L1000,428 L0,428 Z" fill="#2b4028" opacity=".55"/>
+    <g stroke="#4a6b42" stroke-width="1.6" opacity=".7" stroke-linecap="round">
+      <path class="grass" d="M60,426 q3,-14 1,-22"/>
+      <path class="grass g2" d="M120,426 q-4,-12 -2,-20"/>
+      <path class="grass g3" d="M200,426 q4,-15 0,-24"/>
+      <path class="grass" d="M290,426 q-3,-13 1,-21"/>
+      <path class="grass g2" d="M370,426 q5,-16 1,-25"/>
+      <path class="grass g3" d="M460,426 q-4,-14 0,-22"/>
+      <path class="grass" d="M550,426 q3,-13 -1,-20"/>
+      <path class="grass g2" d="M640,426 q-5,-15 0,-23"/>
+      <path class="grass g3" d="M730,426 q4,-12 0,-19"/>
+      <path class="grass" d="M820,426 q-3,-14 2,-22"/>
+      <path class="grass g2" d="M910,426 q4,-13 0,-20"/>
+      <path class="grass g3" d="M970,426 q-3,-12 1,-19"/>
+    </g>
+
+    <!-- 步道上的裂纹 -->
+    <g stroke="#14140f" stroke-width="1.5" opacity=".6" fill="none">
+      <path d="M140,360 l22,26 l-14,18"/>
+      <path d="M420,368 l-16,30 l18,22"/>
+      <path d="M680,356 l20,24 l-10,26"/>
+    </g>
+
+    <!-- 野花 -->
+    <g>
+      <circle cx="105" cy="452" r="2.4" fill="#c9b46a" opacity=".75"/>
+      <circle cx="245" cy="466" r="2" fill="#c9b46a" opacity=".6"/>
+      <circle cx="390" cy="448" r="2.2" fill="#b8a06a" opacity=".7"/>
+      <circle cx="560" cy="470" r="2" fill="#c9b46a" opacity=".55"/>
+      <circle cx="720" cy="452" r="2.3" fill="#b8a06a" opacity=".6"/>
+      <circle cx="880" cy="466" r="2" fill="#c9b46a" opacity=".5"/>
+    </g>
+
+    <!-- ===== 收费亭基座（仅存） ===== -->
+    <g>
+      <path d="M742,452 L860,452 L866,486 L736,486 Z" fill="#3a3830"/>
+      <path d="M742,452 L860,452 L860,458 L742,458 Z" fill="#4a4840"/>
+      <path d="M736,486 L866,486 L866,492 L736,492 Z" fill="#2a2820"/>
+      <!-- 基座上的裂缝 -->
+      <path d="M780,458 l14,26" stroke="#232119" stroke-width="1.4" opacity=".8"/>
+      <!-- 长在基座上的草 -->
+      <g stroke="#4a6b42" stroke-width="1.5" opacity=".75" stroke-linecap="round">
+        <path class="grass" d="M756,452 q-3,-12 0,-18"/>
+        <path class="grass g2" d="M800,452 q4,-14 1,-20"/>
+        <path class="grass g3" d="M840,452 q-4,-11 -1,-17"/>
+      </g>
+    </g>
+
+    <!-- ===== 人 ===== -->
+    <!-- 散步的两个人 -->
+    <g>
+      <circle cx="468" cy="430" r="6" fill="#232824"/>
+      <path d="M462,437 q6,-5 12,0 l3,23 q-9,4 -18,0 Z" fill="#232824"/>
+      <path d="M464,460 l-3,14 M475,460 l3,14" stroke="#232824" stroke-width="3.4" stroke-linecap="round"/>
+      <circle cx="496" cy="433" r="5.6" fill="#2a302c"/>
+      <path d="M490,440 q6,-5 12,0 l3,21 q-9,4 -18,0 Z" fill="#2a302c"/>
+      <path d="M492,461 l-3,13 M502,461 l3,13" stroke="#2a302c" stroke-width="3.2" stroke-linecap="round"/>
+    </g>
+    <!-- 远处一个跑步的人 -->
+    <g opacity=".75">
+      <circle cx="230" cy="412" r="4.6" fill="#2a302c"/>
+      <path d="M225,417 q5,-4 10,0 l2,16 q-7,3 -14,0 Z" fill="#2a302c"/>
+      <path d="M226,433 l-4,11 M235,433 l5,10" stroke="#2a302c" stroke-width="2.6" stroke-linecap="round"/>
+    </g>
+
+    <!-- 长椅 -->
+    <g>
+      <rect x="600" y="446" width="62" height="5" rx="2" fill="#4a4436"/>
+      <rect x="600" y="456" width="62" height="4" rx="2" fill="#453f32"/>
+      <rect x="606" y="451" width="4" height="14" fill="#3a3529"/>
+      <rect x="652" y="451" width="4" height="14" fill="#3a3529"/>
+    </g>
+
+    <!-- 旧指示牌（褪色、歪斜） -->
+    <g transform="rotate(-6 120 366)">
+      <rect x="116" y="346" width="3" height="40" fill="#3a3a30"/>
+      <rect x="80" y="330" width="86" height="22" rx="2" fill="#3f4438"/>
+      <rect x="80" y="330" width="86" height="22" rx="2" fill="none" stroke="#4e5446" stroke-width="1"/>
+      <text x="123" y="345" fill="#6b7160" font-size="9" text-anchor="middle" letter-spacing="1"
+            font-family="-apple-system,'Microsoft YaHei',sans-serif">出口 2km</text>
+    </g>
+
+    <!-- ===== 标注 ===== -->
+    <g font-size="12.5" font-family="-apple-system,'Microsoft YaHei',sans-serif">
+      <!-- 步道 -->
+      <path d="M330,412 L292,444" stroke="#5a6b52" stroke-width="1"/>
+      <circle cx="290" cy="446" r="2.5" fill="#7ec8d4"/>
+      <rect x="176" y="388" width="152" height="26" rx="13" fill="#101c22" stroke="#3a5a56"/>
+      <text x="252" y="405" fill="#a8dce4" text-anchor="middle" letter-spacing="1">原车道 · 现为步道</text>
+
+      <!-- 门架残骸 -->
+      <path d="M470,258 L500,272" stroke="#56636a" stroke-width="1"/>
+      <circle cx="502" cy="274" r="2.5" fill="#7ec8d4"/>
+      <rect x="462" y="286" width="146" height="26" rx="13" fill="#101c22" stroke="#3f5257"/>
+      <text x="535" y="303" fill="#a8dce4" text-anchor="middle" letter-spacing="1">数据门架 · 残骸</text>
+
+      <!-- 收费亭基座 -->
+      <path d="M806,432 L800,448" stroke="#6b6b52" stroke-width="1"/>
+      <circle cx="800" cy="450" r="2.5" fill="#c9b46a"/>
+      <rect x="742" y="404" width="140" height="26" rx="13" fill="#101c22" stroke="#4e5040"/>
+      <text x="812" y="421" fill="#d8cc9a" text-anchor="middle" letter-spacing="1">收费亭 · 仅存基座</text>
+
+      <!-- 空中货运 -->
+      <path d="M600,72 L580,96" stroke="#5a7a82" stroke-width="1"/>
+      <circle cx="578" cy="98" r="2.5" fill="#7ec8d4"/>
+      <rect x="490" y="60" width="112" height="24" rx="12" fill="#101c22" stroke="#3f5257"/>
+      <text x="546" y="76" fill="#a8dce4" text-anchor="middle" letter-spacing="1">空中货运 · 高轨</text>
+    </g>
+
+    <!-- 角标 -->
+    <text x="26" y="546" fill="#4a565a" font-size="11" letter-spacing="1.5">
+      示意画面 · 非真实比例
+    </text>
+  </svg>
+  </div>
+
+  <div class="foot">
+    <div class="lg">
+      <span><i class="c"></i>步道</span>
+      <span><i class="g"></i>遗迹</span>
+      <span><i class="rr"></i>空中货运</span>
+    </div>
+    <div class="stat">今日通行 · 步行 <b>1,204</b> 人次 · 车辆 <b>0</b>
+      <span class="ratio"><i style="width:0"></i><i style="width:100%"></i></span>
+    </div>
+    <div class="tag">同一段路 · 收费亭的位置长出了草</div>
+  </div>
+
+</div>
+<script>
+if (window.self !== window.top) { document.body.classList.add('embedded'); }
+</script>
+</body>
+</html>
