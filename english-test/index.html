@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>英语摸底测试</title>
+<style>
+:root{--bg:#f6f3ec;--card:#fffdf8;--ink:#23282d;--muted:#8b949c;--green:#2f5d50;--orange:#c8834a;--line:#e5e0d5;--red:#b85450}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-size:16px;line-height:1.65;padding:20px 16px 100px}
+h1{font-size:20px;margin:0 0 6px}
+.sub{font-size:13.5px;color:var(--muted);margin:0 0 22px}
+.sec{margin-bottom:26px}
+.sec h2{font-size:15px;color:var(--orange);font-weight:700;margin:0 0 4px;letter-spacing:.4px}
+.sec .tip{font-size:13px;color:var(--muted);margin:0 0 12px}
+.wrow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin-bottom:8px}
+.wrow .w{flex:1;font-size:17px;font-weight:600}
+.wrow .m{flex:1;font-size:15px;color:var(--green);display:none}
+.wrow.shown .m{display:block}
+.wrow.shown .w{color:var(--muted);font-weight:500}
+.yn{display:flex;gap:6px}
+.yn button{padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:13.5px;cursor:pointer;font-family:inherit;color:var(--ink)}
+.yn button.yes.on{background:var(--green);color:#fff;border-color:var(--green)}
+.yn button.no.on{background:var(--red);color:#fff;border-color:var(--red)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 15px;margin-bottom:11px}
+.q .stem{font-size:16px;margin-bottom:10px;line-height:1.5}
+.opt{display:block;width:100%;text-align:left;padding:9px 12px;margin-bottom:6px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:14.5px;cursor:pointer;font-family:inherit;color:var(--ink)}
+.opt.on{background:#eef5f1;border-color:var(--green);color:var(--green);font-weight:600}
+.opt.right{background:#eaf6ef;border-color:#4a8a6a;color:#2c6b4a;font-weight:600}
+.opt.wrong{background:#fbeeec;border-color:var(--red);color:var(--red)}
+footer{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 16px 16px}
+.go{width:100%;padding:13px;border-radius:11px;border:none;background:var(--green);color:#fff;font-size:16px;font-weight:600;font-family:inherit;cursor:pointer}
+.go:disabled{background:#c3ccc7}
+.result{background:var(--card);border:2px solid var(--green);border-radius:14px;padding:18px;margin-top:20px}
+.result h3{margin:0 0 12px;font-size:18px;color:var(--green)}
+.result .lv{font-size:26px;font-weight:800;color:var(--orange);margin-bottom:14px}
+.bar{margin-bottom:10px}
+.bar .lb{display:flex;justify-content:space-between;font-size:13.5px;color:var(--muted);margin-bottom:3px}
+.bar .tr{height:9px;background:#eae5da;border-radius:5px;overflow:hidden}
+.bar .fl{height:100%;background:var(--green);border-radius:5px}
+.result ul{padding-left:20px;margin:14px 0 0;font-size:14.5px}
+.result li{margin-bottom:7px}
+</style></head><body>
+<h1>英语摸底</h1>
+<p class="sub">40 题，5 分钟。不会就点"不认识"，别猜——摸底不准，后面的计划全歪。</p>
+
+<div class="sec"><h2>第一部分 · 单词（30 个）</h2>
+<p class="tip">凭第一反应。认识就点"认识"，想不起意思就点"不认识"。</p>
+<div id="wordsA"></div><div id="wordsB"></div><div id="wordsC"></div></div>
+
+<div class="sec"><h2>第二部分 · 句子理解（5 句）</h2>
+<p class="tip">选最接近的意思。</p>
+<div id="sents"></div></div>
+
+<div class="sec"><h2>第三部分 · 语法（5 题）</h2>
+<p class="tip">选正确的选项。</p>
+<div id="grams"></div></div>
+
+<div id="result"></div>
+
+<footer><button class="go" id="go">出结果</button></footer>
+
+<script>
+const A = [["apple", "苹果"], ["teacher", "老师"], ["water", "水"], ["morning", "早上"], ["happy", "开心的"], ["run", "跑"], ["book", "书"], ["family", "家庭"], ["city", "城市"], ["friend", "朋友"], ["weather", "天气"], ["hospital", "医院"], ["village", "村庄"], ["question", "问题"], ["travel", "旅行"]], B = [["achieve", "实现"], ["pollution", "污染"], ["environment", "环境"], ["opportunity", "机会"], ["communicate", "交流"], ["government", "政府"], ["culture", "文化"], ["technology", "技术"], ["increase", "增加"], ["improve", "改进"], ["decision", "决定"], ["experience", "经验"], ["influence", "影响"], ["measure", "测量/措施"], ["require", "要求"]], C = [["anticipate", "预料"], ["comprehensive", "全面的"], ["demonstrate", "证明/演示"], ["inevitable", "不可避免的"], ["perceive", "察觉"], ["substantial", "大量的"], ["accumulate", "积累"], ["compensate", "补偿"], ["deteriorate", "恶化"], ["sophisticated", "复杂的/精密的"], ["contemplate", "沉思"], ["manifest", "显现"], ["prevail", "盛行"], ["subordinate", "次要的"], ["intrinsic", "内在的"]], SENT = [{"s": "He goes to school by bus every day.", "o": ["他每天坐公交车上学。", "他昨天坐公交车上学。", "他每天走路上学。", "他坐火车去学校。"], "a": 0}, {"s": "The book that I bought yesterday is very interesting.", "o": ["我昨天买的那本书很有意思。", "我昨天买了这本书，很有意思。", "这本书很有意思，我昨天买了。", "我想买昨天那本有趣的书。"], "a": 0}, {"s": "If it rains tomorrow, we will stay at home.", "o": ["如果昨天下雨，我们就待在家。", "如果明天下雨，我们就待在家里。", "明天会下雨，我们在家。", "我们在家，所以明天下雨。"], "a": 1}, {"s": "Having finished his homework, he went out to play.", "o": ["他做完了作业，然后出去玩了。", "他要做作业，所以没出去玩。", "他出去玩之后再做作业。", "他的作业没做完就出去了。"], "a": 0}, {"s": "The problem, which has puzzled scientists for years, remains unsolved.", "o": ["这个问题困扰了科学家很多年，仍然没有解决。", "科学家多年不解决问题。", "这个问题已经被解决了。", "科学家正在解决这个问题。"], "a": 0}], GRAM = [{"q": "She ____ to Beijing last year.", "o": ["goes", "went", "go", "has gone"], "a": 1}, {"q": "I don't know ____ he will come tomorrow.", "o": ["that", "whether", "what", "which"], "a": 1}, {"q": "The homework ____ by the students every day.", "o": ["does", "is doing", "is done", "has done"], "a": 2}, {"q": "If I ____ you, I would accept the offer.", "o": ["am", "was", "were", "be"], "a": 2}, {"q": "He is used to ____ up early.", "o": ["get", "getting", "got", "gets"], "a": 1}];
+let ans = {A:{},B:{},C:{},S:{},G:{}};
+
+function wordBlock(list, key, box){
+  list.forEach((it,i) => {
+    const d = document.createElement('div');
+    d.className = 'wrow';
+    d.innerHTML = '<span class="w">'+it[0]+'</span><span class="m">'+it[1]+'</span>'
+      + '<span class="yn"><button class="yes" data-k="'+key+'" data-i="'+i+'">认识</button>'
+      + '<button class="no" data-k="'+key+'" data-i="'+i+'">不认识</button></span>';
+    box.appendChild(d);
+  });
+}
+wordBlock(A,'A',document.getElementById('wordsA'));
+wordBlock(B,'B',document.getElementById('wordsB'));
+wordBlock(C,'C',document.getElementById('wordsC'));
+
+document.querySelectorAll('.yn button').forEach(b => {
+  b.onclick = () => {
+    const k = b.dataset.k, i = +b.dataset.i;
+    ans[k][i] = b.classList.contains('yes');
+    const row = b.closest('.wrow');
+    row.classList.add('shown');
+    row.querySelectorAll('.yn button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+  };
+});
+
+SENT.forEach((q,i) => {
+  const d = document.createElement('div');
+  d.className = 'q';
+  let h = '<div class="stem">'+q.s+'</div>';
+  q.o.forEach((o,j) => {
+    h += '<button class="opt" data-t="S" data-i="'+i+'" data-j="'+j+'">'+o+'</button>';
+  });
+  d.innerHTML = h;
+  document.getElementById('sents').appendChild(d);
+});
+
+GRAM.forEach((q,i) => {
+  const d = document.createElement('div');
+  d.className = 'q';
+  let h = '<div class="stem">'+(i+1)+'. '+q.q+'</div>';
+  q.o.forEach((o,j) => {
+    h += '<button class="opt" data-t="G" data-i="'+i+'" data-j="'+j+'">'+String.fromCharCode(65+j)+'. '+o+'</button>';
+  });
+  d.innerHTML = h;
+  document.getElementById('grams').appendChild(d);
+});
+
+document.querySelectorAll('.opt').forEach(b => {
+  b.onclick = () => {
+    const t = b.dataset.t, i = +b.dataset.i, j = +b.dataset.j;
+    ans[t][i] = j;
+    b.closest('.q').querySelectorAll('.opt').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+  };
+});
+
+document.getElementById('go').onclick = () => {
+  const cnt = (o) => Object.values(o).filter(v => v === true).length;
+  const a = cnt(ans.A), b2 = cnt(ans.B), c = cnt(ans.C);
+  let sOk = 0, gOk = 0;
+  SENT.forEach((q,i) => { if(ans.S[i] === q.a) sOk++; });
+  GRAM.forEach((q,i) => { if(ans.G[i] === q.a) gOk++; });
+
+  const total = a + b2 + c;
+  let lv, tips;
+  if (total < 20) { lv = "L1 · 基础薄弱"; tips = ["词汇量可能不到 1500，先把初中高中词过一遍","句子和语法先跟基础课，别直接刷题"]; }
+  else if (total < 32) { lv = "L2 · 中等偏下"; tips = ["高中词有缺口，专升本词汇要系统过","语法重点补：时态、从句、非谓语"]; }
+  else if (total < 41) { lv = "L3 · 中等"; tips = ["词汇够用，重点在真题语境里巩固","语法查漏补缺，重点练阅读和写作"]; }
+  else { lv = "L4 · 基础不错"; tips = ["以真题阅读为主，词汇按四级词表扩充","可以直接开始练写作模板"]; }
+
+  if (sOk < 3) tips.push("句子理解偏弱，说明是'认识词但连不成句'——要练精读");
+  if (gOk < 3) tips.push("语法偏弱，专升本语法题不多但会卡在从句和非谓语上");
+
+  const pct = (n, d) => Math.round(n/d*100);
+  const bar = (lb, n, d) => '<div class="bar"><div class="lb"><span>'+lb+'</span><span>'+n+'/'+d+'</span></div>'
+    + '<div class="tr"><div class="fl" style="width:'+pct(n,d)+'%"></div></div></div>';
+
+  document.getElementById('result').innerHTML =
+    '<div class="result"><h3>摸底结果</h3>'
+    + '<div class="lv">'+lv+'</div>'
+    + bar('初中词', a, A.length)
+    + bar('高中词', b2, B.length)
+    + bar('四级/专升本词', c, C.length)
+    + bar('句子理解', sOk, SENT.length)
+    + bar('语法', gOk, GRAM.length)
+    + '<ul>' + tips.map(t => '<li>'+t+'</li>').join('') + '</ul></div>';
+
+  document.querySelectorAll('.opt').forEach(x => {
+    const t = x.dataset.t, i = +x.dataset.i, j = +x.dataset.j;
+    const key = t === 'S' ? SENT[i].a : GRAM[i].a;
+    if (j === key) x.classList.add('right');
+    else if (x.classList.contains('on')) x.classList.add('wrong');
+  });
+  document.getElementById('result').scrollIntoView({behavior:'smooth'});
+};
+</script></body></html>
