@@ -1,0 +1,130 @@
+@charset "utf-8";
+/* =========================================================
+   base.css —— 重置、排版、可访问性基础
+   为什么不用现成的 normalize：只有几十行，自己写能解释每一行为什么在
+   ========================================================= */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* 注意：这里**没有**写 * { margin: 0 } 这种一刀切。
+   原因见 <dialog>：原生弹窗靠 UA 的 margin:auto 居中，
+   全局清掉 margin 会把弹窗丢到视口左上角（任务书 10.4 第 3 条）。 */
+body,
+h1, h2, h3, h4,
+p, figure, blockquote, dl, dd,
+ul, ol {
+  margin: 0;
+}
+
+html {
+  /* 锚点跳转不遮住吸顶页头 */
+  scroll-padding-top: calc(var(--header-h) + var(--s-4));
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100vh;
+  font-family: var(--font-ui);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--paper);
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+h1, h2, h3, h4 {
+  line-height: 1.3;
+  font-weight: 600;
+}
+h1 { font-size: var(--fs-h1); }
+h2 { font-size: var(--fs-h2); }
+h3 { font-size: var(--fs-h3); }
+
+ul, ol {
+  padding-left: 1.4em;
+}
+
+a {
+  color: var(--brand);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+/* 键盘焦点一定要看得见；鼠标点击不出现，所以用 :focus-visible */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* 屏幕阅读器专用文字（给图标按钮补名字用） */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* UA 的 [hidden] 有时会被 display:flex 之类的规则覆盖，显式兜一层 */
+[hidden] {
+  display: none !important;
+}
+
+/* 弹窗打开时锁滚动（由 ui/dialog.js 加在 <html> 上） */
+html.is-locked {
+  overflow: hidden;
+}
+
+/* 跳转链接：Tab 第一个焦点，平时不可见 */
+.skip-link {
+  position: absolute;
+  left: var(--s-4);
+  top: -60px;
+  z-index: 100;
+  padding: var(--s-2) var(--s-4);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition: top var(--dur) var(--ease);
+}
+.skip-link:focus {
+  top: var(--s-2);
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--ink);
+}

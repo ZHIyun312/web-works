@@ -1,0 +1,21 @@
+﻿{
+  "name": "jingyuan-study-room",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "昀的图书自习室 · 校园共享自习室预约系统（原生 HTML / CSS / JavaScript，无框架）",
+  "scripts": {
+    "start": "python -m http.server 8080",
+    "serve": "python -m http.server 8080",
+    "test": "node --test tests/date.test.mjs tests/booking.test.mjs tests/migrate.test.mjs"
+  },
+  "keywords": [
+    "vanilla-js",
+    "es-modules",
+    "localstorage",
+    "canvas",
+    "a11y",
+    "responsive"
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="昀的图书自习室 · 校园共享自习室预约系统 —— 选日期、选时段、选座位，一次约好。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5d50'/%3E%3Ctext x='16' y='23' font-size='19' font-family='sans-serif' font-weight='700' fill='%23ffffff' text-anchor='middle'%3E%E9%9D%99%3C/text%3E%3C/svg%3E">
+  <title>预约 · 昀的图书自习室</title>
+
+  <!-- 主题必须在首帧前写好，避免白屏闪一下（见 js/theme-init.js 注释） -->
+  <script src="js/theme-init.js"></script>
+  <script src="js/boot-check.js"></script>
+
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body data-page="index">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="昀的图书自习室首页">
+      <span class="brand__mark" aria-hidden="true">昀</span>
+      <span class="brand__text">昀的图书自习室</span>
+    </a>
+
+    <nav class="nav" aria-label="主导航">
+      <a class="nav__link" href="index.html" data-page="index">预约</a>
+      <a class="nav__link" href="records.html" data-page="records">
+        我的预约
+        <span class="nav__badge" data-badge hidden>0</span>
+      </a>
+      <a class="nav__link" href="stats.html" data-page="stats">统计</a>
+    </nav>
+
+    <div class="header__actions">
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="切换主题" aria-pressed="false">
+        <span aria-hidden="true">◐</span>
+      </button>
+      <button class="icon-btn" id="profileBtn" type="button" aria-label="填写个人资料">
+        <span aria-hidden="true">◍</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="page" id="main">
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero__main">
+        <h1 class="hero__title" id="heroTitle">找个安静的位置，坐下来</h1>
+        <p class="hero__desc">
+          昀的图书自习室共 64 个座位，分静音区、靠窗区、讨论区。选好日期与时段，挑一个座位，填上姓名学号就能约。
+        </p>
+        <div class="hero__meta">
+          <span>开放时间 <b>08:00–22:00</b></span>
+          <span>可约 <b>7 天</b></span>
+          <span>单次最长 <b>4 小时</b></span>
+          <span>今天需提前 <b>5 分钟</b></span>
+        </div>
+      </div>
+      <div class="hero__clock">
+        <div class="hero__clock-time" id="heroClock">--:--</div>
+        <div class="hero__clock-label">当前时间</div>
+      </div>
+    </section>
+
+    <!-- 日期 / 开始时间 / 时长 -->
+    <div class="controls">
+      <section class="panel control-block" aria-labelledby="dateTitle">
+        <div class="control-block__head">
+          <h2 class="control-block__title" id="dateTitle">选择日期</h2>
+          <span class="control-block__note">最多 7 天</span>
+        </div>
+        <div class="dates" id="dateStrip" role="group" aria-label="可预约日期"></div>
+      </section>
+
+      <section class="panel control-block control-block--start" aria-labelledby="startTitle">
+        <div class="control-block__head">
+          <h2 class="control-block__title" id="startTitle">开始时间</h2>
+          <span class="control-block__note">每 30 分钟</span>
+        </div>
+        <div class="chips" id="startChips" role="group" aria-label="开始时间"></div>
+      </section>
+
+      <section class="panel control-block control-block--duration" aria-labelledby="durationTitle">
+        <div class="control-block__head">
+          <h2 class="control-block__title" id="durationTitle">时长</h2>
+          <span class="control-block__note">22:00 闭馆</span>
+        </div>
+        <div class="chips" id="durationChips" role="group" aria-label="使用时长"></div>
+      </section>
+    </div>
+
+    <!-- 座位图 + 摘要 -->
+    <div class="workspace">
+      <section class="panel seat-area" aria-labelledby="seatTitle">
+        <div class="seat-area__head">
+          <div>
+            <h2 class="panel__title" id="seatTitle">座位图</h2>
+          </div>
+          <div class="seat-area__count" id="seatCount">可约 <b>--</b></div>
+        </div>
+
+        <div class="filters" id="regionFilters" role="group" aria-label="区域筛选"></div>
+
+        <div id="seatMapRoot"></div>
+
+        <div class="legend" id="legend" aria-label="座位状态图例">
+          <span class="legend__item"><span class="legend__swatch" aria-hidden="true"></span>可预约</span>
+          <span class="legend__item"><span class="legend__swatch legend__swatch--picked" aria-hidden="true"></span>已选中</span>
+          <span class="legend__item"><span class="legend__swatch legend__swatch--taken" aria-hidden="true"></span>已预约</span>
+          <span class="legend__item"><span class="legend__swatch legend__swatch--repair" aria-hidden="true"></span>维修中</span>
+        </div>
+      </section>
+
+      <aside class="panel summary" aria-labelledby="summaryTitle">
+        <h2 class="summary__title" id="summaryTitle">预约摘要</h2>
+
+        <div class="summary__rows">
+          <div class="summary__row">
+            <span class="summary__k">日期</span>
+            <span class="summary__v" id="sumDate">—</span>
+          </div>
+          <div class="summary__row">
+            <span class="summary__k">时段</span>
+            <span class="summary__v summary__v--muted" id="sumTime">未选择</span>
+          </div>
+          <div class="summary__row">
+            <span class="summary__k">座位</span>
+            <span class="summary__v summary__v--muted" id="sumSeat">未选择</span>
+          </div>
+          <div class="summary__row">
+            <span class="summary__k">区域</span>
+            <span class="summary__v summary__v--muted" id="sumArea">未选择</span>
+          </div>
+          <div class="summary__row">
+            <span class="summary__k">特征</span>
+            <span class="summary__v" id="sumFeature">—</span>
+          </div>
+          <div class="summary__row">
+            <span class="summary__k">预约人</span>
+            <span class="summary__v summary__v--muted" id="sumUser">未填写</span>
+          </div>
+        </div>
+
+        <p class="summary__hint" id="sumHint" hidden></p>
+
+        <div class="summary__foot">
+          <button class="btn btn--primary btn--block" id="confirmBtn" type="button" disabled aria-disabled="true">
+            确认预约
+          </button>
+          <button class="btn btn--ghost btn--block" id="openProfileBtn" type="button">
+            填写 / 修改个人资料
+          </button>
+          <p class="summary__note">预约前需填写姓名与学号</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>昀的图书自习室 · 校园共享自习室预约系统　|　Web 程序设计课程实训　|　数据只保存在本机浏览器</p>
+  </footer>
+
+  <!-- 个人资料 -->
+  <dialog id="profileDialog" aria-labelledby="profileDialogTitle">
+    <form id="profileForm" novalidate>
+      <div class="dialog__head">
+        <h2 class="dialog__title" id="profileDialogTitle">个人资料</h2>
+        <button class="icon-btn" type="button" id="profileCancel" aria-label="关闭">
+          <span aria-hidden="true">✕</span>
+        </button>
+      </div>
+      <div class="dialog__body">
+        <div class="field">
+          <label class="field__label" for="profileName">姓名</label>
+          <input class="field__input" id="profileName" name="name" type="text"
+                 autocomplete="name" maxlength="20" required>
+          <span class="field__err" id="profileNameErr" role="alert"></span>
+        </div>
+        <div class="field">
+          <label class="field__label" for="profileSid">学号</label>
+          <input class="field__input" id="profileSid" name="studentId" type="text"
+                 inputmode="numeric" autocomplete="off" maxlength="20" required>
+          <span class="field__err" id="profileSidErr" role="alert"></span>
+        </div>
+        <p class="summary__note">资料只存在本机浏览器，不会上传。</p>
+      </div>
+      <div class="dialog__foot">
+        <button class="btn" type="button" id="profileDismiss">稍后再说</button>
+        <button class="btn btn--primary" type="submit" id="profileSave" data-autofocus>保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 确认预约 -->
+  <dialog id="confirmDialog" aria-labelledby="confirmDialogTitle">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="confirmDialogTitle">确认预约信息</h2>
+    </div>
+    <div class="dialog__body" id="confirmBody"></div>
+    <div class="dialog__foot">
+      <button class="btn" type="button" id="confirmCancel">再看看</button>
+      <button class="btn btn--primary" type="button" id="confirmOk">确认提交</button>
+    </div>
+  </dialog>
+
+  <!-- 预约成功 -->
+  <dialog id="successDialog" aria-labelledby="successDialogTitle">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="successDialogTitle">预约成功</h2>
+    </div>
+    <div class="dialog__body">
+      <div class="code-block">
+        <span class="code-block__label">你的预约码</span>
+        <span class="code-block__value" id="successCode">JY0000</span>
+      </div>
+      <p class="summary__note">到馆时向管理员出示预约码，或到「我的预约」查看。</p>
+    </div>
+    <div class="dialog__foot">
+      <button class="btn" type="button" id="successClose">留在本页</button>
+      <button class="btn btn--primary" type="button" id="successView">去看我的预约</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/pages/index.js"></script>
+</body>
+</html>

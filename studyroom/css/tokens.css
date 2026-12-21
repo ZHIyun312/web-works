@@ -1,0 +1,132 @@
+@charset "utf-8";
+/* =========================================================
+   tokens.css —— 设计令牌
+   为什么单独一个文件：颜色、圆角、阴影、字号是**跨页面共用的契约**，
+   改一处要全局生效；散落在各页里就一定会漂移出五六种灰。
+   主题切换只换这里的变量，组件样式一行都不用动。
+   ========================================================= */
+
+:root {
+  /* —— 色彩：纸张与墨 —— */
+  --paper:        #f6f3ec;   /* 页面底色：微微泛黄，不是纯白 */
+  --paper-2:      #efeae0;   /* 次级底色 */
+  --surface:      #fffdf8;   /* 卡片 */
+  --surface-2:    #f9f5ec;   /* 卡片内嵌 */
+
+  --ink:          #23282d;   /* 主文字 */
+  --ink-2:        #5b646d;   /* 次级文字 */
+  --ink-3:        #8b949c;   /* 辅助文字 */
+
+  --brand:        #2f5d50;   /* 主色：墨绿，安静、不抢眼 */
+  --brand-soft:   #e4ece7;
+  --accent:       #c8834a;   /* 强调：暖木色，用于选中与提示 */
+  --accent-soft:  #f6e7d8;
+
+  --line:         #ddd6c8;   /* 分隔线 */
+  --line-strong:  #c8bfae;
+
+  --ok:           #4a7c59;
+  --warn:         #b8860b;
+  --danger:       #a8483d;
+  --danger-soft:  #f7e3e0;
+
+  /* —— 座位状态色 —— */
+  --seat-free:    #ffffff;
+  --seat-free-bd: #d8d1c2;
+  --seat-picked:  var(--accent);
+  --seat-taken:   #e6e1d6;
+  --seat-repair:  repeating-linear-gradient(45deg, #efe9dd, #efe9dd 5px, #e6dfd1 5px, #e6dfd1 10px);
+
+  /* —— 圆角 —— */
+  --radius-sm:  6px;
+  --radius:     10px;
+  --radius-lg:  16px;
+  --radius-pill: 999px;
+
+  /* —— 阴影：只用来分层，不用来装饰 —— */
+  --shadow-sm: 0 1px 2px rgba(35, 40, 45, .06);
+  --shadow:    0 2px 8px rgba(35, 40, 45, .08);
+  --shadow-lg: 0 12px 32px rgba(35, 40, 45, .16);
+
+  /* —— 间距：4 的倍数，全站只用这几档 —— */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+
+  /* —— 字体 —— */
+  --font-ui: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+
+  --fs-h1: clamp(22px, 2.4vw, 30px);
+  --fs-h2: clamp(17px, 1.6vw, 20px);
+  --fs-h3: 15px;
+  --fs-body: 14px;
+  --fs-sm: 13px;
+  --fs-xs: 12px;
+
+  /* —— 布局 —— */
+  --header-h: 60px;
+  --page-max: 1200px;
+  --seat-size: 46px;
+
+  /* —— 动效（受 prefers-reduced-motion 控制） —— */
+  --dur: 160ms;
+  --ease: cubic-bezier(.2, .7, .3, 1);
+
+  color-scheme: light;
+}
+
+/* =========================================================
+   暗色主题：同一组语义变量，换值不换名
+   ========================================================= */
+[data-theme="dark"] {
+  --paper:        #15181c;
+  --paper-2:      #1b1f24;
+  --surface:      #20252b;
+  --surface-2:    #262c33;
+
+  --ink:          #e8e6e1;
+  --ink-2:        #b3b0aa;
+  --ink-3:        #85837e;
+
+  --brand:        #7fb3a0;
+  --brand-soft:   #243430;
+  --accent:       #d99a63;
+  --accent-soft:  #3a2c21;
+
+  --line:         #333a42;
+  --line-strong:  #454d57;
+
+  --ok:           #78b088;
+  --warn:         #d4a94a;
+  --danger:       #e08c7f;
+  --danger-soft:  #3b2523;
+
+  --seat-free:    #262c33;
+  --seat-free-bd: #3c444e;
+  --seat-taken:   #2c3238;
+  --seat-repair:  repeating-linear-gradient(45deg, #2a2f36, #2a2f36 5px, #242930 5px, #242930 10px);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .4);
+  --shadow:    0 2px 10px rgba(0, 0, 0, .45);
+  --shadow-lg: 0 14px 36px rgba(0, 0, 0, .6);
+
+  color-scheme: dark;
+}
+
+/* 系统级「减少动效」：把所有过渡时长压到 0，避免前庭敏感用户不适 */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur: 0ms;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: .001ms !important;
+    transition-duration: .001ms !important;
+  }
+}

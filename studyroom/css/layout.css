@@ -1,0 +1,183 @@
+@charset "utf-8";
+/* =========================================================
+   layout.css —— 页面骨架：页头、容器、工作区、页脚
+   断点只有三档：960（两栏变单栏）、720（横滑/紧凑）、360（座位 5 列）
+   为什么只三档：断点越多越容易在某些宽度出现"半吊子"状态
+   ========================================================= */
+
+/* ---------- 页头 ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  padding: 0 var(--s-5);
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  text-decoration: none;
+  color: var(--ink);
+  flex: 0 0 auto;
+}
+
+.brand__mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius);
+  background: var(--brand);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+
+.brand__text {
+  font-weight: 600;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  margin-left: var(--s-4);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav::-webkit-scrollbar { display: none; }
+
+.nav__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--radius);
+  color: var(--ink-2);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.nav__link:hover {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+.nav__link[aria-current="page"] {
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-left: auto;
+}
+
+/* ---------- 主容器 ---------- */
+.page {
+  width: min(100% - var(--s-5) * 2, var(--page-max));
+  margin: 0 auto;
+  padding: var(--s-5) 0 var(--s-7);
+}
+
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-4);
+  margin-bottom: var(--s-5);
+  flex-wrap: wrap;
+}
+
+.page-head__title {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.page-head__sub {
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+
+/* ---------- 工作区：座位图 + 摘要 ---------- */
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: var(--s-4);
+  align-items: start;
+}
+
+/* ---------- 日期 / 时间 / 时长 控制条 ---------- */
+.controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, .8fr);
+  gap: var(--s-4);
+  margin-bottom: var(--s-4);
+}
+
+/* ---------- 页脚 ---------- */
+.site-footer {
+  padding: var(--s-5) var(--s-5) var(--s-6);
+  border-top: 1px solid var(--line);
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+  text-align: center;
+}
+
+/* =========================================================
+   断点
+   ========================================================= */
+
+/* ≤ 960：两栏变单栏，摘要挪到座位图下方并吸底 */
+@media (max-width: 960px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .controls {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .control-block--duration {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ≤ 720：日期条横滑，控制条单列 */
+@media (max-width: 720px) {
+  .site-header {
+    padding: 0 var(--s-4);
+    gap: var(--s-2);
+  }
+  .brand__text { display: none; }
+  .nav { margin-left: 0; }
+
+  .page {
+    width: 100%;
+    padding: var(--s-4) var(--s-4) var(--s-6);
+  }
+  .controls {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-3);
+  }
+  .control-block--duration { grid-column: auto; }
+}
+
+/* ≤ 360：再收一点内边距，保证 320px 不横向溢出 */
+@media (max-width: 360px) {
+  .page { padding: var(--s-3) var(--s-3) var(--s-5); }
+  .site-header { padding: 0 var(--s-3); }
+}

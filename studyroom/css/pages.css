@@ -1,0 +1,293 @@
+@charset "utf-8";
+/* =========================================================
+   pages.css —— 只在特定页面用的布局微调
+   放在最后一个加载，允许覆盖 components 里的默认值
+   ========================================================= */
+
+/* ---------- 预约页 Hero ---------- */
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-5);
+  padding: var(--s-5);
+  margin-bottom: var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(120% 140% at 100% 0%, var(--brand-soft) 0%, transparent 58%),
+    var(--surface);
+}
+
+.hero__main {
+  display: grid;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.hero__title {
+  font-size: var(--fs-h1);
+  letter-spacing: -.01em;
+}
+
+.hero__desc {
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  max-width: 46em;
+}
+
+.hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-4);
+  margin-top: var(--s-1);
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+}
+
+.hero__meta b {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero__clock {
+  flex: 0 0 auto;
+  text-align: right;
+}
+.hero__clock-time {
+  font-family: var(--font-mono);
+  font-size: 30px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.hero__clock-label {
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+}
+
+/* ---------- 控制块 ---------- */
+.control-block {
+  display: grid;
+  gap: var(--s-2);
+  align-content: start;
+}
+
+.control-block__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.control-block__title {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.control-block__note {
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+}
+
+/* ---------- 座位区 ---------- */
+.seat-area {
+  min-width: 0;
+}
+
+.seat-area__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-bottom: var(--s-3);
+}
+
+.seat-area__count {
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+}
+.seat-area__count b {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 区域小标题（座位图分组用，视觉上不打断网格） */
+.seat-group + .seat-group {
+  margin-top: var(--s-4);
+}
+
+.seat-group__head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-bottom: var(--s-2);
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+  letter-spacing: .04em;
+}
+.seat-group__head::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+/* ---------- 摘要卡 ---------- */
+.summary {
+  position: sticky;
+  top: calc(var(--header-h) + var(--s-4));
+}
+
+.summary__title {
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  margin-bottom: var(--s-3);
+}
+
+.summary__foot {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.summary__note {
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+  text-align: center;
+}
+
+/* ---------- 记录页 ---------- */
+.records-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-bottom: var(--s-4);
+}
+
+.records-overview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-4);
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+.records-overview b {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 统计页 ---------- */
+.stats-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: var(--s-4);
+  align-items: start;
+}
+
+.stat-list {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.stat-list__row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--s-3);
+  align-items: center;
+  font-size: var(--fs-sm);
+  padding: var(--s-2) 0;
+  border-bottom: 1px dashed var(--line);
+}
+.stat-list__row:last-child {
+  border-bottom: 0;
+}
+
+.stat-bar {
+  grid-column: 1 / -1;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--paper-2);
+  overflow: hidden;
+}
+.stat-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--brand), var(--accent));
+}
+
+@media (max-width: 960px) {
+  .stats-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .summary {
+    position: static;
+  }
+}
+
+@media (max-width: 720px) {
+  .hero {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-3);
+    padding: var(--s-4);
+  }
+  .hero__clock {
+    text-align: left;
+  }
+  .hero__clock-time {
+    font-size: 24px;
+  }
+  .booking {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .booking__side {
+    justify-content: space-between;
+  }
+  .chart-wrap {
+    height: 220px;
+  }
+}
+
+/* ≤ 360：座位 5 列（任务书要求），并把触控尺寸守住 */
+@media (max-width: 360px) {
+  /* 320 下三个导航项原本挤不下，「统计」被顶出可视区。
+     收字号和左右内边距，让三项都留在屏幕里（而不是靠横滑去找） */
+  .nav {
+    gap: 2px;
+  }
+  .nav__link {
+    padding: 8px 7px;
+    font-size: 12px;
+  }
+  .nav__badge {
+    min-width: 16px;
+    height: 16px;
+    font-size: 10px;
+  }
+  :root {
+    --seat-size: 42px;
+  }
+  /* 320px 下统一 5 列（任务书 T09 的预期），
+     用 .seat-map[data-area] 提高优先级，压过基础规则里的 C 区 4 列 */
+  .seat-map,
+  .seat-map[data-area] {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .seat {
+    min-height: 46px;
+    font-size: 11px;
+  }
+  .seat__tag {
+    display: none;
+  }
+}

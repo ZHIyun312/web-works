@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "user": {
+    "nickname": "赵同学",
+    "sid": "2024030101"
+  },
+  "orders": [
+    { "seat": "A3",  "day": "2026/11/17", "from": "14:00", "to": "16:00", "state": "booked" },
+    { "seat": "B-06", "day": "2026-11-17", "from": "9:30",  "to": "11:30", "state": "done" },
+    { "seat": "a 12", "day": "20261118",  "from": "1830",   "to": "2030",  "state": "using" },
+    { "seat": "C-04", "day": "2026-11-19", "from": "08:00", "to": "10:00", "state": "cancelled" },
+    { "seat": "Z9",  "day": "2026-11-19", "from": "10:00", "to": "12:00", "state": "booked" },
+    { "seat": "A-99", "day": "2026-11-19", "from": "10:00", "to": "12:00", "state": "booked" },
+    { "seat": "B-18", "day": "2026-13-40", "from": "10:00", "to": "12:00", "state": "booked" },
+    { "seat": "C-07", "day": "2026-11-20", "from": "16:00", "to": "15:00", "state": "booked" },
+    { "seat": "A-20", "day": "2026-11-21", "from": "19:00", "to": "21:00", "state": "booked" },
+    { "seat": "B-02", "day": "2026-11-22", "from": "13:00", "to": "15:00", "state": "booked" }
+  ]
+}

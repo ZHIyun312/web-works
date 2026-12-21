@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="昀的图书自习室 · 使用统计：累计时长、近 7 天柱状图、常去区域与常坐座位。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5d50'/%3E%3Ctext x='16' y='23' font-size='19' font-family='sans-serif' font-weight='700' fill='%23ffffff' text-anchor='middle'%3E%E9%9D%99%3C/text%3E%3C/svg%3E">
+  <title>使用统计 · 昀的图书自习室</title>
+
+  <script src="js/theme-init.js"></script>
+  <script src="js/boot-check.js"></script>
+
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body data-page="stats">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="昀的图书自习室首页">
+      <span class="brand__mark" aria-hidden="true">昀</span>
+      <span class="brand__text">昀的图书自习室</span>
+    </a>
+
+    <nav class="nav" aria-label="主导航">
+      <a class="nav__link" href="index.html" data-page="index">预约</a>
+      <a class="nav__link" href="records.html" data-page="records">
+        我的预约
+        <span class="nav__badge" data-badge hidden>0</span>
+      </a>
+      <a class="nav__link" href="stats.html" data-page="stats">统计</a>
+    </nav>
+
+    <div class="header__actions">
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="切换主题" aria-pressed="false">
+        <span aria-hidden="true">◐</span>
+      </button>
+      <button class="icon-btn" id="profileBtn" type="button" aria-label="个人资料">
+        <span aria-hidden="true">◍</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="page" id="main">
+    <div class="page-head">
+      <div class="page-head__title">
+        <h1>使用统计</h1>
+        <p class="page-head__sub">只统计已经开始的预约；已取消的不计入。</p>
+      </div>
+    </div>
+
+    <div class="empty" id="statsEmpty" hidden>
+      <p class="empty__title">还没有可以统计的记录</p>
+      <p class="empty__desc">先完成一次预约，这里就会出现你的时长曲线。</p>
+    </div>
+
+    <section class="kpis" aria-label="关键指标">
+      <div class="kpi">
+        <div class="kpi__k">累计预约</div>
+        <div class="kpi__v" id="kpiCount">0<span class="kpi__unit">次</span></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi__k">累计时长</div>
+        <div class="kpi__v" id="kpiHours">0<span class="kpi__unit">小时</span></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi__k">待使用</div>
+        <div class="kpi__v" id="kpiPending">0<span class="kpi__unit">条</span></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi__k">最常去区域</div>
+        <div class="kpi__v" id="kpiArea">—</div>
+      </div>
+    </section>
+
+    <div class="stats-grid">
+      <section class="panel" id="chartCard" aria-labelledby="chartTitle">
+        <div class="panel__head">
+          <h2 class="panel__title" id="chartTitle">近 7 天使用时长</h2>
+          <span class="control-block__note">悬停柱子看明细</span>
+        </div>
+
+        <div class="chart-wrap">
+          <canvas id="chartCanvas" role="img"
+                  aria-label="近 7 天每日使用时长柱状图，具体数值见下方数据表"></canvas>
+          <div class="chart-tip" id="chartTip" hidden></div>
+        </div>
+
+        <details>
+          <summary>查看数据表（图表的文字替代）</summary>
+          <div class="table-wrap">
+            <table class="data-table">
+              <caption class="sr-only">近 7 天每日使用时长与预约次数</caption>
+              <thead>
+                <tr>
+                  <th scope="col">日期</th>
+                  <th scope="col">使用时长</th>
+                  <th scope="col">预约次数</th>
+                </tr>
+              </thead>
+              <tbody id="chartTableBody"></tbody>
+              <tfoot id="chartTableFoot"></tfoot>
+            </table>
+          </div>
+        </details>
+      </section>
+
+      <div>
+        <section class="panel" aria-labelledby="areaTitle">
+          <div class="panel__head">
+            <h2 class="panel__title" id="areaTitle">区域分布</h2>
+          </div>
+          <div class="stat-list" id="areaList"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="seatTitle">
+          <div class="panel__head">
+            <h2 class="panel__title" id="seatTitle">常坐座位</h2>
+          </div>
+          <div class="stat-list" id="seatList"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>昀的图书自习室 · 校园共享自习室预约系统　|　Web 程序设计课程实训　|　数据只保存在本机浏览器</p>
+  </footer>
+
+  <script type="module" src="js/pages/stats.js"></script>
+</body>
+</html>
