@@ -161,7 +161,6 @@
 
 <div class="verse">
   <div class="en">Merry Christmas</div>
-  <div class="zh"><span class="line">陈小姐</span><br><span class="line">愿所有的美好都如期而至</span></div>
 </div>
 
 <div class="hint" id="hint">拖动旋转 · 滚轮缩放 · 点树尖有惊喜</div>
@@ -993,25 +992,34 @@
     return pts;
   }
   function buildTextParticles() {
-    txtPts = buildWord('圣诞快乐');
+    txtPts = { a: buildWord('圣诞'), b: buildWord('快乐'), c: buildWord('陈小姐') };
   }
 
   function drawParticleText(t, a) {
     if (!txtPts || a <= 0.01) return;
-    /* 整句压在树上方，不跟树抢中间；英文花体留在左下那块 */
-    var span = Math.min(W * 0.56, 660);
-    var cx = W / 2;
-    var cy = H * 0.135;
+    /* 圣诞 / 快乐 分列树两侧，陈小姐落在树下——三个词都是同一套粒子，
+       读起来还是一句话 */
+    var spanA = Math.min(W * 0.30, 360);
+    var spanC = Math.min(W * 0.26, 300);
+    var groups = [
+      [txtPts.a, W * 0.185, H * 0.33, spanA],
+      [txtPts.b, W * 0.815, H * 0.33, spanA],
+      [txtPts.c, W * 0.5,   H * 0.775, spanC]
+    ];
     ctx.globalCompositeOperation = 'lighter';
-    for (var i = 0; i < txtPts.length; i++) {
-      var p = txtPts[i];
-      var tw = 0.45 + 0.55 * Math.sin(t * 1.7 + p.p);
-      if (tw <= 0.12) continue;
-      ctx.globalAlpha = a * tw * 0.9;
-      var px = cx + p.x * span;
-      var py = cy + p.y * span;
-      var s = 1.3 + tw * 1.6;
-      ctx.drawImage(SPR.white, px - s * 2, py - s * 2, s * 4, s * 4);
+    for (var g = 0; g < groups.length; g++) {
+      var pts = groups[g][0], cx = groups[g][1], cy = groups[g][2], span = groups[g][3];
+      if (!pts) continue;
+      for (var i = 0; i < pts.length; i++) {
+        var p = pts[i];
+        var tw = 0.45 + 0.55 * Math.sin(t * 1.7 + p.p);
+        if (tw <= 0.12) continue;
+        ctx.globalAlpha = a * tw * 0.9;
+        var px = cx + p.x * span;
+        var py = cy + p.y * span;
+        var s = 1.3 + tw * 1.6;
+        ctx.drawImage(SPR.white, px - s * 2, py - s * 2, s * 4, s * 4);
+      }
     }
     ctx.globalAlpha = 1;
   }
