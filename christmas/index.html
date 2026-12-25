@@ -160,7 +160,7 @@
 
 <div class="verse">
   <div class="en">Merry Christmas</div>
-  <div class="zh"><span class="line">亲爱的你，圣诞快乐</span><br><span class="line">愿所有的美好都如期而至</span></div>
+  <div class="zh"><span class="line">圣诞快乐，陈小姐</span><br><span class="line">愿所有的美好都如期而至</span></div>
 </div>
 
 <div class="hint" id="hint">拖动旋转 · 滚轮缩放 · 点树尖有惊喜</div>
@@ -622,11 +622,14 @@
     a.setTransform(sx, 0, 0, sy, 0, 0);
     a.globalCompositeOperation = 'source-over';
     a.globalAlpha = 1;
-    // 黑金基底：比原来压暗一档，色相从紫黑挪到暖黑
+    // 墨蓝底：上黑、地平线附近泛青、水面再压暗
     var lg = a.createLinearGradient(0, 0, 0, H);
-    lg.addColorStop(0, '#000000');
-    lg.addColorStop(0.45, '#070604');
-    lg.addColorStop(1, '#0d0a07');
+    lg.addColorStop(0, '#030609');
+    lg.addColorStop(0.30, '#050c12');
+    lg.addColorStop(0.46, '#08161c');
+    lg.addColorStop(0.50, '#061219');
+    lg.addColorStop(0.72, '#040a10');
+    lg.addColorStop(1, '#010407');
     a.fillStyle = lg;
     a.fillRect(0, 0, W, H);
 
@@ -637,15 +640,14 @@
     n.globalCompositeOperation = 'lighter';
     n.globalAlpha = 1;
 
-    // 星云：黑金为底，只留两团极淡的紫做冷暖呼应（原来是七团紫蓝）
+    // 极光：青绿为主，低处掺一点墨青，不动用紫和金
     var clouds = [
-      { x: 0.20 + Math.sin(t * 0.05) * 0.03, y: 0.30, r: 0.62, c: 'rgba(160,120,52,0.15)' },
-      { x: 0.82 + Math.cos(t * 0.04) * 0.03, y: 0.20, r: 0.54, c: 'rgba(92,72,44,0.12)' },
-      { x: 0.52, y: 0.95, r: 0.78, c: 'rgba(70,45,105,0.10)' },
-      { x: 0.62 + Math.sin(t * 0.06 + 1) * 0.04, y: 0.52, r: 0.48, c: 'rgba(120,92,50,0.09)' },
-      { x: 0.12 + Math.cos(t * 0.03 + 2) * 0.03, y: 0.72, r: 0.42, c: 'rgba(56,42,30,0.10)' },
-      { x: 0.90, y: 0.62, r: 0.36, c: 'rgba(142,106,56,0.08)' },
-      { x: 0.42, y: 0.10, r: 0.40, c: 'rgba(68,44,100,0.07)' }
+      { x: 0.28 + Math.sin(t * 0.05) * 0.03, y: 0.40, r: 0.82, c: 'rgba(38,120,104,0.20)' },
+      { x: 0.62 + Math.cos(t * 0.04) * 0.03, y: 0.33, r: 0.68, c: 'rgba(24,86,96,0.16)' },
+      { x: 0.84 + Math.sin(t * 0.045 + 2) * 0.03, y: 0.45, r: 0.56, c: 'rgba(46,140,128,0.12)' },
+      { x: 0.13 + Math.cos(t * 0.035 + 1) * 0.03, y: 0.50, r: 0.52, c: 'rgba(30,90,110,0.11)' },
+      { x: 0.70, y: 0.62, r: 0.60, c: 'rgba(18,60,72,0.12)' },
+      { x: 0.44, y: 0.16, r: 0.44, c: 'rgba(22,70,76,0.08)' }
     ];
     for (var i = 0; i < clouds.length; i++) {
       var c = clouds[i];
@@ -657,15 +659,16 @@
       n.fillRect(0, 0, W, H);
     }
 
-    // 银河带（也从蓝紫改成淡金，和整体同一套色）
+    // 极光带：压扁、斜着一道，青绿从中间往两边散
     n.save();
-    n.translate(W * 0.5, H * 0.34);
-    n.rotate(-0.42);
-    n.scale(1.8, 0.5);
+    n.translate(W * 0.46, H * 0.37);
+    n.rotate(-0.18);
+    n.scale(2.4, 0.30);
     var bandR = Math.max(W, H) * 0.62;
     var band = n.createRadialGradient(0, 0, 0, 0, 0, bandR);
-    band.addColorStop(0, 'rgba(154,124,72,0.05)');
-    band.addColorStop(1, 'rgba(40,32,18,0)');
+    band.addColorStop(0, 'rgba(56,196,168,0.11)');
+    band.addColorStop(0.45, 'rgba(30,110,120,0.05)');
+    band.addColorStop(1, 'rgba(10,40,50,0)');
     n.fillStyle = band;
     n.fillRect(-bandR * 2, -bandR * 2, bandR * 4, bandR * 4);
     n.restore();
@@ -954,6 +957,64 @@
   }
 
   /* ---------- 树 ---------- */
+  /* ---------- 粒子字 ----------
+     不是写字，是拿字当模子去点采样：先在一块离屏画布上把字写出来，
+     再按网格读像素，不透明的格子就落一个光点。这样字是有毛边的，
+     近看一颗一颗，远看才成形。 */
+  var txtPts = null;
+  function buildWord(word) {
+    var c = document.createElement('canvas');
+    c.width = 460;
+    c.height = 240;
+    var x = c.getContext('2d');
+    x.fillStyle = '#fff';
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.font = 'bold 170px "Songti SC","KaiTi",SimSun,serif';
+    x.fillText(word, c.width / 2, c.height / 2);
+
+    var d = x.getImageData(0, 0, c.width, c.height).data;
+    var pts = [];
+    var step = 6;
+    for (var py = 0; py < c.height; py += step) {
+      for (var px = 0; px < c.width; px += step) {
+        if (d[(py * c.width + px) * 4 + 3] > 128) {
+          pts.push({
+            x: (px - c.width / 2) / c.width,      /* -0.5 ~ 0.5 */
+            y: (py - c.height / 2) / c.width,
+            p: Math.random() * Math.PI * 2
+          });
+        }
+      }
+    }
+    return pts;
+  }
+  function buildTextParticles() {
+    txtPts = { a: buildWord('圣诞'), b: buildWord('快乐') };
+  }
+
+  function drawParticleText(t, a) {
+    if (!txtPts || a <= 0.01) return;
+    var span = Math.min(W * 0.30, 360);      /* 一个词的大小 */
+    var cy = H * 0.33;
+    var groups = [[txtPts.a, W * 0.19], [txtPts.b, W * 0.81]];
+    ctx.globalCompositeOperation = 'lighter';
+    for (var g = 0; g < groups.length; g++) {
+      var pts = groups[g][0], cx = groups[g][1];
+      for (var i = 0; i < pts.length; i++) {
+        var p = pts[i];
+        var tw = 0.45 + 0.55 * Math.sin(t * 1.7 + p.p);
+        if (tw <= 0.12) continue;
+        ctx.globalAlpha = a * tw * 0.9;
+        var px = cx + p.x * span;
+        var py = cy + p.y * span;
+        var s = 1.3 + tw * 1.6;
+        ctx.drawImage(SPR.white, px - s * 2, py - s * 2, s * 4, s * 4);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
   function drawTree(c, t, gt, m) {
     var rot = t * 0.22;
     var alive = gt >= GEN.end;
@@ -1070,11 +1131,12 @@
         var rnd = hash(i * 12.9898 + j * 78.233);
         var kind;
         // 注意必须从大到小判，否则大的区间会吃掉小的
-        if (rnd > 0.995) kind = 'ice';        // 冰蓝 0.5%（几乎不出现）
-        else if (rnd > 0.975) kind = 'pink';  // 粉 2%（只剩点缀）
-        else if (rnd > 0.915) kind = 'warm';  // 暖橙 6%
-        else if (rnd > 0.855) kind = 'gold';  // 金 6%
-        else kind = 'white';                  // 暖白 85.5%
+        // 主体改成香槟金，白色退到只做高光——银色那版在墨蓝底上像铁线，不够暖
+        if (rnd > 0.996) kind = 'ice';        // 冰蓝 0.4%
+        else if (rnd > 0.986) kind = 'pink';  // 粉 1%
+        else if (rnd > 0.955) kind = 'white'; // 白 3%（亮点）
+        else if (rnd > 0.72) kind = 'warm';   // 暖金 23.5%
+        else kind = 'gold';                   // 金 72%
         if (m > 0.5) kind = rnd > 0.7 ? 'blue' : (rnd > 0.4 ? 'white' : 'ice');
 
         var worldS = (0.024 - 0.010 * u2) * sc;
@@ -1740,6 +1802,27 @@
       ctx.globalAlpha = 1;
       ctx.drawImage(off, 0, 0, W, H);
 
+      /* 水面倒影：把树那一层翻过来，压在水线以下。
+         模糊加低透明度就够了——真水反光本来也是散的。 */
+      var rootP = project(0, -1.02, 0);
+      var waterY = rootP ? rootP.y : H * 0.78;
+      if (waterY > H * 0.45 && waterY < H) {
+        var ra = 0.13 * clamp01((gt - GEN.bg - 0.6) / 1.6) * (1 - m * 2.5);
+        if (ra > 0.004) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = ra;
+          if ('filter' in ctx) ctx.filter = 'blur(4px)';
+          ctx.translate(0, waterY * 2);
+          ctx.scale(1, -1);
+          /* 源矩形要用离屏画布的物理像素，否则只裁到左边一块，倒影就跑到树左边去了 */
+          var sh = Math.min(off.height, waterY * offDPR);
+          ctx.drawImage(off, 0, 0, off.width, sh, 0, 0, W, waterY);
+          if ('filter' in ctx) ctx.filter = 'none';
+          ctx.restore();
+        }
+      }
+
       // 树的柔光外溢：原来每帧对全屏做 blur(10px)（最贵的一笔）。
       // 改成先缩到 1/8 再放大——双线性插值就是模糊，成本只有全屏的 1/64。
       if (m < 0.4) {
@@ -1756,6 +1839,7 @@
       drawGalaxy(t, m);
       drawBurst(t);
       drawSparks(t, dt, gt, m);
+      drawParticleText(t, clamp01((gt - GEN.text - 0.4) / 1.8) * (1 - m * 1.4));
       drawDust(t, dt, m, clamp01((gt - GEN.bg + 0.6) / 1.0));
 
       if (!textShown && state !== 'morph' && state !== 'galaxy' && gt >= GEN.text) {
@@ -1776,6 +1860,7 @@
   }
 
   window.addEventListener('resize', resize);
+  buildTextParticles();
   resize();
   requestAnimationFrame(frame);
 })();
