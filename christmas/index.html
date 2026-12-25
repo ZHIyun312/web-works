@@ -137,8 +137,9 @@
     100% { text-shadow: 0 0 12px rgba(220,160,110,.5); }
   }
   @media (orientation: landscape) {
-    .verse { bottom: 5vh; right: 3.5vw; left: auto; align-items: flex-end; }
-    .verse .en { font-size: clamp(18px, 4.4vw, 40px); }
+    /* 照图三：文案压在左侧、水面之上，不跟树抢中间 */
+    .verse { top: 47%; bottom: auto; left: 5vw; right: auto; transform: translateY(-50%); align-items: flex-start; }
+    .verse .en { font-size: clamp(20px, 4.6vw, 44px); }
   }
 
   /* ---------- 操作提示 ---------- */
@@ -159,8 +160,8 @@
 <canvas id="scene"></canvas>
 
 <div class="verse">
-  <div class="en">Merry Christmas</div>
-  <div class="zh"><span class="line">圣诞快乐，陈小姐</span><br><span class="line">愿所有的美好都如期而至</span></div>
+  <div class="en">圣诞快乐　陈小姐</div>
+  <div class="zh"><span class="line">愿所有的美好都如期而至</span><br><span class="line">Merry Christmas</span></div>
 </div>
 
 <div class="hint" id="hint">拖动旋转 · 滚轮缩放 · 点树尖有惊喜</div>
@@ -580,8 +581,10 @@
   (function initText() {
     enChars = splitChars(titleEl);
     var lines = document.querySelectorAll('.zh .line');
-    zh1Chars = splitChars(lines[0]);
-    zh2Chars = splitChars(lines[1]);
+    /* 行数是可以改的，少一行不能把整个脚本带崩——
+       这里一旦抛错，后面的 enter() 事件都绑不上，页面就卡在入场页了 */
+    zh1Chars = lines[0] ? splitChars(lines[0]) : [];
+    zh2Chars = lines[1] ? splitChars(lines[1]) : [];
   })();
 
   /* ---------- 逐字点亮 ---------- */
@@ -1722,6 +1725,7 @@
       'padding:6px 9px;border-radius:5px;pointer-events:none;letter-spacing:.02em';
     document.body.appendChild(fpsEl);
   }
+  var waterYs = -1;   /* 倒影水线：平滑过的，不然跟着相机插值一起抖，看着像在闪 */
   function frame(now) {
     if (fpsEl) {
       fpsN++;
@@ -1802,24 +1806,38 @@
       ctx.globalAlpha = 1;
       ctx.drawImage(off, 0, 0, W, H);
 
-      /* 水面倒影：把树那一层翻过来，压在水线以下。
-         模糊加低透明度就够了——真水反光本来也是散的。 */
-      var rootP = project(0, -1.02, 0);
-      var waterY = rootP ? rootP.y : H * 0.78;
-      if (waterY > H * 0.45 && waterY < H) {
-        var ra = 0.13 * clamp01((gt - GEN.bg - 0.6) / 1.6) * (1 - m * 2.5);
-        if (ra > 0.004) {
-          ctx.save();
-          ctx.globalCompositeOperation = 'lighter';
-          ctx.globalAlpha = ra;
-          if ('filter' in ctx) ctx.filter = 'blur(4px)';
-          ctx.translate(0, waterY * 2);
-          ctx.scale(1, -1);
-          /* 源矩形要用离屏画布的物理像素，否则只裁到左边一块，倒影就跑到树左边去了 */
-          var sh = Math.min(off.height, waterY * offDPR);
-          ctx.drawImage(off, 0, 0, off.width, sh, 0, 0, W, waterY);
-          if ('filter' in ctx) ctx.filter = 'none';
-          ctx.restore();
+      /* 水面倒影：树定形之后才画——生成过程中树形每帧都在变，翻出来是一团乱的。
+         水线自己平滑，不直接用 project 的瞬时值，否则跟着相机插值一起抖。
+         分四段往下淡，才像水面，不像镜子。 */
+      if (gt >= GEN.end) {
+        var rootP = project(0, -1.02, 0);
+        if (rootP) {
+          if (waterYs < 0) waterYs = rootP.y;
+          waterYs += (rootP.y - waterYs) * Math.min(1, dt * 6);
+          var waterY = waterYs;
+          var totalH = Math.min(waterY * 0.52, H - waterY);
+          var ra0 = 0.17 * (1 - m * 2.5);
+          if (totalH > 8 && ra0 > 0.004 && waterY > H * 0.45 && waterY < H) {
+            var segs = 4;
+            for (var si = 0; si < segs; si++) {
+              var h0 = totalH * si / segs;
+              var h1 = totalH * (si + 1) / segs;
+              var aa = ra0 * Math.pow(1 - si / segs, 1.5);
+              if (aa < 0.003) continue;
+              ctx.save();
+              ctx.globalCompositeOperation = 'lighter';
+              ctx.globalAlpha = aa;
+              if ('filter' in ctx) ctx.filter = 'blur(3px)';
+              ctx.translate(0, waterY * 2);
+              ctx.scale(1, -1);
+              /* 源矩形用离屏画布的物理像素，否则只裁到左边一块 */
+              ctx.drawImage(off,
+                0, Math.max(0, (waterY - h1) * offDPR), off.width, (h1 - h0) * offDPR,
+                0, waterY - h1, W, h1 - h0);
+              if ('filter' in ctx) ctx.filter = 'none';
+              ctx.restore();
+            }
+          }
         }
       }
 
